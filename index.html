@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LocalRedact-XYZ – 100% client-side PDF redaction. Draw black boxes to permanently redact sensitive information from PDFs. Nothing leaves your device." />
+  <meta name="keywords" content="PDF redaction, client-side PDF, local PDF editor, secure redaction, privacy, sensitive data removal" />
+  <meta name="author" content="LocalRedact-XYZ" />
+  <meta property="og:title" content="LocalRedact-XYZ – Secure Client-Side PDF Redaction" />
+  <meta property="og:description" content="Redact sensitive information from PDFs entirely in your browser. No uploads. No servers. 100% private." />
+  <meta property="og:type" content="website" />
+  <meta name="robots" content="index, follow" />
+  <title>LocalRedact-XYZ – Secure PDF Redaction in Your Browser</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- JSON-LD Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LocalRedact-XYZ",
+    "description": "A 100% client-side PDF redaction tool. Draw black boxes on PDF pages to permanently redact sensitive information. All processing happens locally in your browser — nothing is ever uploaded to a server.",
+    "applicationCategory": "SecurityApplication",
+    "applicationSubCategory": "Privacy Tool",
+    "operatingSystem": "Any (Web Browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "featureList": [
+      "100% Client-Side Processing",
+      "No Data Uploaded to Servers",
+      "Permanent PDF Redaction",
+      "Multi-Page PDF Support",
+      "Downloadable Flattened PDF"
+    ],
+    "browserRequirements": "Requires a modern browser with JavaScript enabled",
+    "softwareVersion": "2.0.0",
+    "creator": { "@type": "Organization", "name": "LocalRedact-XYZ" }
+  }
+  </script>
+
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- pdf-lib -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════
+       HERO
+  ══════════════════════════════════════════════════════════ -->
+  <header class="hero" id="hero">
+    <div class="hero-inner">
+
+      <div class="hero-logo">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="8" fill="rgba(0,0,0,0.25)"/>
+          <rect x="7" y="9"  width="14" height="3" rx="1.5" fill="#fff"/>
+          <rect x="7" y="14" width="22" height="3" rx="1.5" fill="#fff"/>
+          <rect x="7" y="19" width="10" height="3" rx="1.5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="19" y="19" width="10" height="9" rx="2" fill="rgba(0,0,0,0.6)"/>
+        </svg>
+        <span class="hero-brand">LocalRedact<span class="hero-brand-xyz">-XYZ</span></span>
+      </div>
+
+      <div class="hero-text">
+        <h1>Private PDF Redaction</h1>
+        <p>Draw. Redact. Download. <strong>Nothing leaves your device.</strong></p>
+        <!-- Introduction button -->
+        <button class="btn-intro" id="btnIntro" aria-haspopup="dialog">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M7 6v4M7 4.5v.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          Introduction
+        </button>
+      </div>
+
+      <div class="hero-badges">
+        <span class="badge">🔒 100% Local</span>
+        <span class="badge">🚫 No Uploads</span>
+        <span class="badge">⚡ Instant</span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════
+       AD PLACEHOLDER — BELOW HERO
+  ══════════════════════════════════════════════════════════ -->
+  <div class="ad-slot ad-slot--top" id="adSlotTop" aria-label="Advertisement">
+    <span class="ad-slot__label">Advertisement</span>
+    <!-- Adsterra ad code goes here -->
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       MAIN APP
+  ══════════════════════════════════════════════════════════ -->
+  <main id="app">
+
+    <!-- UPLOAD SECTION -->
+    <section class="upload-section" id="uploadSection">
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon" aria-hidden="true">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <circle cx="28" cy="28" r="28" fill="rgba(255,215,0,0.1)"/>
+            <path d="M28 36V22M28 22L22 28M28 22L34 28" stroke="#FFD700" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 40h20" stroke="#FFD700" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="upload-title">Drop your PDF here</h2>
+        <p class="upload-sub">or <label for="fileInput" class="upload-link">browse to upload</label></p>
+        <p class="upload-hint">Supports any PDF · Processed entirely in your browser</p>
+        <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden aria-label="Upload PDF file"/>
+      </div>
+    </section>
+
+    <!-- EDITOR -->
+    <section class="editor" id="editorSection" hidden>
+
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Pages</span>
+          <span class="sidebar-count" id="pageCount">—</span>
+        </div>
+        <div class="page-thumbs" id="pageThumbs" role="list"></div>
+        <div class="sidebar-footer">
+          <button class="btn-sidebar-action btn-upload-new" id="btnUploadNew" title="Load a different PDF">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M7 1v8M7 1L4 4M7 1l3 3M1 11h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            New File
+          </button>
+          <button class="btn-sidebar-action btn-remove-file" id="btnRemoveFile" title="Remove this PDF">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M2 4h10M5 4V2.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5V4M6 6.5v4M8 6.5v4M3 4l.7 7.5A.5.5 0 0 0 4.2 12h5.6a.5.5 0 0 0 .5-.5L11 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Remove File
+          </button>
+        </div>
+      </aside>
+
+      <!-- Canvas area -->
+      <div class="canvas-area">
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="Redaction tools">
+          <div class="toolbar-left">
+            <button class="tool-btn active" id="btnRedact" title="Draw redaction box" aria-pressed="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="14" height="14" rx="2" fill="currentColor" opacity="0.2"/>
+                <rect x="2" y="2" width="14" height="14" rx="2" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <span>Redact</span>
+            </button>
+            <button class="tool-btn" id="btnUndo" title="Undo last redaction (Ctrl+Z)">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M3 9a6 6 0 1 0 1.5-4L3 3v4h4l-1.2-1.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Undo</span>
+            </button>
+            <button class="tool-btn" id="btnClearPage" title="Clear all redactions on this page">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span>Clear Page</span>
+            </button>
+          </div>
+          <div class="toolbar-center">
+            <span class="page-indicator">Page <span id="currentPageLabel">1</span> of <span id="totalPageLabel">—</span></span>
+            <button class="nav-btn" id="btnPrevPage" aria-label="Previous page">&#8592;</button>
+            <button class="nav-btn" id="btnNextPage" aria-label="Next page">&#8594;</button>
+          </div>
+          <div class="toolbar-right">
+            <span class="redact-count-badge" id="redactCountBadge">0 redactions</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="pdfCanvas" aria-label="PDF page canvas"></canvas>
+          <canvas id="overlayCanvas" aria-label="Redaction overlay" role="img"></canvas>
+          <div class="canvas-hint" id="canvasHint">Click and drag to draw a redaction box</div>
+        </div>
+
+        <div class="bottom-bar">
+          <div class="progress-wrap" id="progressWrap" hidden>
+            <div class="progress-bar-outer">
+              <div class="progress-bar-inner" id="progressBar"></div>
+            </div>
+            <span class="progress-label" id="progressLabel">Processing…</span>
+          </div>
+          <button class="btn-export" id="btnExport">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M9 3v8M9 11l-3-3M9 11l3-3M3 15h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Apply Redactions &amp; Export
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  </main>
+
+  <!-- ══════════════════════════════════════════════════════════
+       AD PLACEHOLDER — ABOVE FOOTER
+  ══════════════════════════════════════════════════════════ -->
+  <div class="ad-slot ad-slot--bottom" id="adSlotBottom" aria-label="Advertisement">
+    <span class="ad-slot__label">Advertisement</span>
+    <!-- Adsterra ad code goes here -->
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="8" fill="rgba(255,215,0,0.12)"/>
+          <rect x="7" y="9"  width="14" height="3" rx="1.5" fill="#FFD700"/>
+          <rect x="7" y="14" width="22" height="3" rx="1.5" fill="#FFD700"/>
+          <rect x="7" y="19" width="10" height="3" rx="1.5" fill="rgba(255,215,0,0.4)"/>
+          <rect x="19" y="19" width="10" height="9" rx="2" fill="rgba(0,0,0,0.5)"/>
+        </svg>
+        <span>LocalRedact<strong>-XYZ</strong></span>
+      </div>
+      <p class="footer-copy">&copy; <span id="footerYear"></span> LocalRedact-XYZ. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════════════════
+       MODAL: DOWNLOAD / EXPORT COMPLETE
+  ══════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modalOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-icon">✅</div>
+      <h2 id="modalTitle">Redaction Complete</h2>
+      <p>Your PDF has been permanently redacted. All processing happened locally — nothing was sent to any server.</p>
+      <a class="btn-download" id="btnDownload" download="redacted.pdf">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M9 3v8M9 11l-3-3M9 11l3-3M3 15h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Secure Download
+      </a>
+      <button class="btn-modal-close" id="btnModalClose">Close</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       MODAL: INTRODUCTION
+  ══════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="introOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="modal modal--intro">
+      <button class="modal-x-close" id="btnIntroClose" aria-label="Close introduction">&times;</button>
+
+      <div class="intro-hero-icon" aria-hidden="true">
+        <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+          <rect width="52" height="52" rx="14" fill="url(#ig)"/>
+          <rect x="10" y="13" width="20" height="4" rx="2" fill="#fff"/>
+          <rect x="10" y="20" width="32" height="4" rx="2" fill="#fff"/>
+          <rect x="10" y="27" width="14" height="4" rx="2" fill="rgba(255,255,255,0.45)"/>
+          <rect x="27" y="27" width="15" height="13" rx="3" fill="rgba(0,0,0,0.55)"/>
+          <defs>
+            <linearGradient id="ig" x1="0" y1="0" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FFD700"/>
+              <stop offset="1" stop-color="#F4A261"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <h2 id="introTitle">Welcome to LocalRedact-XYZ</h2>
+      <p class="intro-tagline">The privacy-first PDF redaction tool that runs entirely in your browser.</p>
+
+      <div class="intro-cards">
+        <div class="intro-card">
+          <div class="intro-card-icon">🔒</div>
+          <h3>Why Use It?</h3>
+          <ul>
+            <li><strong>Zero data exposure</strong> — your PDF never leaves your device or touches a server.</li>
+            <li><strong>Permanent redaction</strong> — black boxes are burned into the PDF structure, not just drawn on top.</li>
+            <li><strong>No account needed</strong> — open the page, upload, done. Completely free.</li>
+            <li><strong>Works offline</strong> — once loaded, no internet connection is required.</li>
+          </ul>
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-icon">📋</div>
+          <h3>How to Use</h3>
+          <ol>
+            <li>Drop or browse to <strong>upload your PDF</strong> file.</li>
+            <li>Use the <strong>Redact tool</strong> to click and drag black boxes over sensitive content.</li>
+            <li>Navigate pages via the <strong>sidebar</strong> or arrow buttons.</li>
+            <li>Use <strong>Undo</strong> or <strong>Clear Page</strong> to adjust redactions.</li>
+            <li>Click <strong>Apply &amp; Export</strong> to generate the redacted PDF.</li>
+            <li>Hit <strong>Secure Download</strong> — done! ✅</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="intro-note">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+          <circle cx="7.5" cy="7.5" r="6.5" stroke="#FFD700" stroke-width="1.3"/>
+          <path d="M7.5 5v4M7.5 10.5v.5" stroke="#FFD700" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        All processing uses PDF.js for rendering and pdf-lib for modification — 100% in-browser, open-source libraries.
+      </div>
+
+      <button class="btn-intro-start" id="btnIntroStart">Get Started</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       MODAL: CONFIRM REMOVE FILE
+  ══════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="removeOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="removeTitle">
+    <div class="modal modal--confirm">
+      <div class="modal-icon modal-icon--danger">🗑️</div>
+      <h2 id="removeTitle">Remove File?</h2>
+      <p>This will discard your current PDF and <strong>all redactions</strong> you've drawn. This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn-confirm-cancel" id="btnRemoveCancel">Cancel</button>
+        <button class="btn-confirm-delete" id="btnRemoveConfirm">Yes, Remove File</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
